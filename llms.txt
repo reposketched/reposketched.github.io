@@ -1,0 +1,12 @@
+# Sooryashankar Joy
+
+> Computer Science student at Purdue University (B.S., expected 2028) working on systems programming, embedded systems, data science and machine learning.
+
+## Pages
+- [Home](https://reposketched.github.io/): about, experience, research, teaching, projects, skills and contact
+- [Resume](https://reposketched.github.io/resume.html): HTML resume ([PDF](https://reposketched.github.io/resume.pdf))
+- [WCC 2026 Game 11 analysis](https://reposketched.github.io/posts/wcc-2026-game-11.html): interactive chess analysis of Sindarov vs Gukesh
+
+## Profiles
+- [LinkedIn](https://www.linkedin.com/in/sooryashankar-joy)
+- [GitHub](https://github.com/reposketched)

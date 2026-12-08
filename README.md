@@ -36,3 +36,11 @@ A plain HTML/CSS/JS site with no build step, ready for GitHub Pages.
 ## Features
 
 A playground with a playable chess game against Stockfish 10 ("GM Ryska, 3500") including an eval bar and move list, an oscilloscope toy with sound and X-Y mode, and a live local-time clock. Dark mode toggle (remembers your choice), site search (press `/` or `Ctrl/⌘+K`), an interactive particle name in the hero (hover, click to scatter, toggle gravity), and support for reduced-motion preferences.
+
+## SEO
+
+- Every page has a title, description, canonical URL, Open Graph/Twitter tags and JSON-LD structured data (Person, WebSite, ProfilePage, BlogPosting).
+- `sitemap.xml`, `robots.txt`, `feed.xml` (RSS), `site.webmanifest` and `llms.txt` live in the root.
+- Social preview images are in `assets/og/` (1200×630).
+- **When you add a page or post:** add it to `sitemap.xml` (and to `feed.xml` for posts), give it its own `<title>`, description, canonical and `og:image`.
+- **When you get a custom domain:** replace `https://reposketched.github.io` everywhere (`grep -rl reposketched.github.io .`) and add a `CNAME` file.

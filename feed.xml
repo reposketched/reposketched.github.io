@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Sooryashankar Joy: blog</title>
+    <link>https://reposketched.github.io/</link>
+    <atom:link href="https://reposketched.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+    <description>Writing on chess, systems, embedded and data by Sooryashankar Joy, CS @ Purdue.</description>
+    <language>en</language>
+    <lastBuildDate>Tue, 08 Dec 2026 12:00:00 -0500</lastBuildDate>
+    <item>
+      <title>WCC 2026 Game 11 analysis: Sindarov vs Gukesh</title>
+      <link>https://reposketched.github.io/posts/wcc-2026-game-11.html</link>
+      <guid isPermaLink="true">https://reposketched.github.io/posts/wcc-2026-game-11.html</guid>
+      <pubDate>Tue, 08 Dec 2026 12:00:00 -0500</pubDate>
+      <category>Chess</category>
+      <description>An interactive walkthrough of Sindarov vs Gukesh: a level middlegame, a near flag, and one rook move that decided it.</description>
+    </item>
+  </channel>
+</rss>
