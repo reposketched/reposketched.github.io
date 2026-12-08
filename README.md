@@ -5,7 +5,7 @@ A plain HTML/CSS/JS site with no build step, ready for GitHub Pages.
 ## Deploy to GitHub Pages
 
 1. Create a new **public** repository named exactly **`reposketched.github.io`**.
-2. Upload every file in this folder to the root of that repo (`index.html`, `404.html`, `resume.pdf`, `.nojekyll`, `posts/`).
+2. Upload every file in this folder to the root of that repo (`index.html`, `playground.js`, `404.html`, `resume.pdf`, `.nojekyll`, `posts/`, `assets/`, `vendor/`).
    ```bash
    cd site
    git init && git add . && git commit -m "Initial site"
@@ -25,6 +25,7 @@ A plain HTML/CSS/JS site with no build step, ready for GitHub Pages.
 | Blog posts | Copy `posts/_template.html` to a new file and add an entry to the `POSTS` array in `index.html` |
 | Resume | Replace `resume.pdf` (keep the same file name) |
 | Project links | Each project's `github ↗` link points to your profile; change it to the repo URL |
+| Playground widgets | `playground.js` (chess, oscilloscope, clock); chess engine lives in `vendor/` |
 | Accent color | `--accent` in the `:root` and `[data-theme="dark"]` CSS blocks |
 
 ## Optional: free analytics (GoatCounter)
@@ -34,4 +35,4 @@ A plain HTML/CSS/JS site with no build step, ready for GitHub Pages.
 
 ## Features
 
-Dark mode toggle (remembers your choice), site search (press `/` or `Ctrl/⌘+K`), an interactive particle name in the hero (hover, click to scatter, toggle gravity), and support for reduced-motion preferences.
+A playground with a playable chess game against Stockfish 10 ("GM Ryska, 3500") including an eval bar and move list, an oscilloscope toy with sound and X-Y mode, and a live local-time clock. Dark mode toggle (remembers your choice), site search (press `/` or `Ctrl/⌘+K`), an interactive particle name in the hero (hover, click to scatter, toggle gravity), and support for reduced-motion preferences.
