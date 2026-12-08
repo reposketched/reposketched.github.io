@@ -1,0 +1,171 @@
+%-------------------------
+% Resume in Latex
+%------------------------
+
+\documentclass[letterpaper,11pt]{article}
+
+\usepackage{latexsym}
+\usepackage[empty]{fullpage}
+\usepackage{titlesec}
+\usepackage{marvosym}
+\usepackage[usenames,dvipsnames]{color}
+\usepackage{verbatim}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage[english]{babel}
+\usepackage{tabularx}
+\input{glyphtounicode}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\addtolength{\oddsidemargin}{-0.5in}
+\addtolength{\evensidemargin}{-0.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1.0in}
+
+\urlstyle{same}
+\raggedbottom
+\raggedright
+\setlength{\tabcolsep}{0in}
+
+\titleformat{\section}{
+  \vspace{-4pt}\scshape\raggedright\large
+}{}{0em}{}[\color{black}\titlerule \vspace{-5pt}]
+
+\pdfgentounicode=1
+
+\newcommand{\resumeItem}[1]{
+  \item\small{{#1 \vspace{-2pt}}}
+}
+
+\newcommand{\resumeSubheading}[4]{
+  \vspace{-2pt}\item
+  \begin{tabular*}{0.97\textwidth}[t]{l@{\extracolsep{\fill}}r}
+    \textbf{#1} & #2 \\
+    \textit{\small#3} & \textit{\small #4} \\
+  \end{tabular*}\vspace{-7pt}
+}
+
+\newcommand{\resumeProjectHeading}[2]{
+  \item
+  \begin{tabular*}{0.97\textwidth}{l@{\extracolsep{\fill}}r}
+    \small#1 & #2 \\
+  \end{tabular*}\vspace{-7pt}
+}
+
+\renewcommand\labelitemii{$\vcenter{\hbox{\tiny$\bullet$}}$}
+
+\newcommand{\resumeSubHeadingListStart}{\begin{itemize}[leftmargin=0.15in, label={}]}
+\newcommand{\resumeSubHeadingListEnd}{\end{itemize}}
+\newcommand{\resumeItemListStart}{\begin{itemize}}
+\newcommand{\resumeItemListEnd}{\end{itemize}\vspace{-5pt}}
+
+\begin{document}
+
+\begin{center}
+  \textbf{\Huge \scshape Sooryashankar Joy} \\ \vspace{1pt}
+  \small \href{mailto:sooryashankarj@gmail.com}{\underline{sooryashankarj@gmail.com}} $|$
+  \href{https://reposketched.github.io}{\underline{reposketched.github.io}} $|$
+  \href{https://linkedin.com/in/sooryashankar-joy}{\underline{linkedin.com/in/sooryashankar-joy}} $|$
+  \href{https://github.com/reposketched}{\underline{github.com/reposketched}}
+\end{center}
+
+\section{Education}
+\resumeSubHeadingListStart
+\resumeSubheading
+{Purdue University -- College of Science}{Indianapolis, IN, USA}
+{Bachelor of Science in Computer Science; Dean's List \& Semester Honors}{Expected May 2028}
+\resumeItemListStart
+\resumeItem{Relevant Coursework: Data Structures and Algorithms, Computer Architecture, Programming in C, Object-Oriented Programming (Java), Databases, Discrete Mathematics, Real Analysis, Linear Algebra}
+\resumeItemListEnd
+\resumeSubHeadingListEnd
+
+\section{Experience}
+\resumeSubHeadingListStart
+
+\resumeSubheading
+{Software Engineer Intern}{Jul. 2026 -- Aug. 2026}
+{GP Sistemi}{Ljubljana, Slovenia}
+\resumeItemListStart
+\resumeItem{Designed and developed PyServer, a Flask-based execution server that runs Python scripts stored in an Oracle database, called from the company's PowerBuilder enterprise client.}
+\resumeItem{Supported synchronous and asynchronous job execution so long-running scripts no longer block the client.}
+\resumeItem{Hardened the service by moving secrets to environment variables and adding endpoint authentication; fixed logging and routing bugs.}
+\resumeItem{Built a local Docker + Oracle development environment, removing the dependency on the corporate network.}
+\resumeItemListEnd
+
+\resumeSubheading
+{Undergraduate Data Science Researcher}{Aug. 2025 -- Present}
+{The Data Mine, Purdue University}{Indianapolis, IN}
+\resumeItemListStart
+\resumeItem{Built a 15GB unified environmental dataset (80K+ records, 2000--2020) by integrating $\sim$15 sources (USGS, NLCD, PRISM, SSURGO) via modular Python/API pipelines.}
+\resumeItem{Developed Explainable Boosting Machine (EBM) and ARIMAX time-series models with 10+ engineered features to predict nitrogen and phosphorus runoff, achieving $R^2 \approx 0.63$.}
+\resumeItem{Presented findings to stakeholders through sprint reports and visualizations in an agile research team.}
+\resumeItemListEnd
+
+\resumeSubheading
+{Undergraduate Teaching Assistant (ECE 20007)}{Feb. 2026 -- Present}
+{Purdue University}{Indianapolis, IN}
+\resumeItemListStart
+\resumeItem{Co-lead 2 weekly lab sections ($\sim$50 students) on circuit analysis, instrumentation (oscilloscopes, function generators, multimeters) and op-amps.}
+\resumeItem{Debug analog and digital circuits with students; grade $\sim$30 lab reports per week and hold office hours.}
+\resumeItemListEnd
+
+\resumeSubheading
+{Chief Technology Officer \& Co-founder}{May 2024 -- Present}
+{JobSync}{Indianapolis, IN}
+
+\resumeSubHeadingListEnd
+
+\section{Projects}
+\resumeSubHeadingListStart
+
+\resumeProjectHeading
+{\textbf{Com-Plan-ion} $|$ \emph{Python, Flask, MongoDB, Solana}}{Apr. 2026 -- Present}
+\resumeItemListStart
+\resumeItem{AI-powered event planning app; won \textbf{Best Use of MongoDB at IndyHacks 2026} and received a \textbf{Solana Microgrant} for further development.}
+\resumeItemListEnd
+
+\resumeProjectHeading
+{\textbf{Ryska -- Chess Engine} $|$ \emph{C}}{}
+\resumeItemListStart
+\resumeItem{UCI-compliant engine using bitboards, minimax with alpha-beta pruning, move ordering and transposition tables.}
+\resumeItemListEnd
+
+\resumeProjectHeading
+{\textbf{FOS -- Lightweight Operating System} $|$ \emph{C, Assembly}}{In progress}
+\resumeItemListStart
+\resumeItem{Toy OS for embedded use; currently boots to a command-line interface with a basic filesystem and text editor.}
+\resumeItemListEnd
+
+\resumeProjectHeading
+{\textbf{WISH -- Smart Dustbin} $|$ \emph{Python, Computer Vision}}{}
+\resumeItemListStart
+\resumeItem{Smart dustbin that identifies discarded food with a custom-trained vision model to track nutrition habits.}
+\resumeItemListEnd
+
+\resumeProjectHeading
+{\textbf{pyansicolor} $|$ \emph{Python}}{}
+\resumeItemListStart
+\resumeItem{Published PyPI package for 24-bit true-color ANSI terminal formatting with a simple API.}
+\resumeItemListEnd
+
+\resumeSubHeadingListEnd
+
+\section{Technical Skills}
+\begin{itemize}[leftmargin=0.15in, label={}]
+\small{\item{
+\textbf{Languages}{: C, Python, Java, SQL, JavaScript, x86/ARM Assembly} \\
+\textbf{Systems \& Performance}{: Memory management, cache optimization, profiling (perf, Valgrind), operating systems} \\
+\textbf{Data \& ML}{: NumPy/Pandas, EBMs, time-series (ARIMAX), computer vision, data pipelines, feature engineering} \\
+\textbf{Backend \& Tools}{: Flask, MongoDB, Oracle, Docker, Git, Linux, Makefiles, Jupyter} \\
+\textbf{Hardware}{: Circuit analysis, oscilloscopes, signal measurement, microcontrollers, KiCad, LTSpice}
+}}
+\end{itemize}
+
+\end{document}

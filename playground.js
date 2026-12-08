@@ -262,13 +262,18 @@
   })();
 
   /* =====================================================================
-   * OSCILLOSCOPE
+   * OSCILLOSCOPE: function generator → CH1, RC low-pass output → CH2
    * ===================================================================== */
   var scope = document.getElementById('scope');
   if (scope) (function () {
     var ctx = scope.getContext('2d');
-    var st = { wave: 'sine', freq: 3, amp: 0.7, noise: 0.02, xy: false, run: true, t: 0 };
-    var W, H, dpr;
+    var VDIV = [0.05, 0.1, 0.2, 0.5, 1, 2, 5];                       // volts / div
+    var TDIV = [10e-6, 20e-6, 50e-6, 100e-6, 200e-6, 500e-6, 1e-3, 2e-3, 5e-3, 10e-3]; // sec / div
+    var WAVES = ['sine', 'square', 'triangle', 'sawtooth'];
+    var RC = 1 / (2 * Math.PI * 1000);                               // fc = 1 kHz
+    var st = { freq: 440, ampl: 4, vi: 4, ti: 5, trig: 0, wave: 0, ch1: true, ch2: true, run: true, xy: false, drift: 0, frozen: null };
+    var W, H, dpr, GX = 10, GY = 8;
+
     function size() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = scope.clientWidth; H = scope.clientHeight;
@@ -277,103 +282,182 @@
     }
     size(); window.addEventListener('resize', size);
 
-    function wave(kind, x) { // x in cycles
-      var p = x - Math.floor(x);
-      switch (kind) {
+    function wv(kind, ph) { // ph in cycles
+      var p = ph - Math.floor(ph);
+      switch (WAVES[kind]) {
         case 'square': return p < 0.5 ? 1 : -1;
-        case 'triangle': return 4 * Math.abs(p - 0.5) - 1;
+        case 'triangle': return p < 0.5 ? 4 * p - 1 : 3 - 4 * p;
         case 'sawtooth': return 2 * p - 1;
-        default: return Math.sin(2 * Math.PI * x);
+        default: return Math.sin(2 * Math.PI * p);
       }
+    }
+    function fmtV(v) { return Math.abs(v) < 1 ? (v * 1000).toFixed(0) + ' mV' : v.toFixed(v < 10 ? 2 : 1) + ' V'; }
+    function fmtT(t) { return t < 1e-3 ? +(t * 1e6).toFixed(1) + ' µs' : t < 1 ? +(t * 1e3).toFixed(2) + ' ms' : t.toFixed(2) + ' s'; }
+    function fmtF(f) { return f >= 1000 ? +(f / 1000).toFixed(2) + ' kHz' : f.toFixed(f < 100 ? 1 : 0) + ' Hz'; }
+
+    /* find the phase where the signal crosses the trigger level going up */
+    function trigPhase() {
+      var A = st.ampl / 2, lvl = st.trig;
+      if (Math.abs(lvl) >= A) return null;                           // can't trigger
+      for (var i = 0; i < 400; i++) {
+        var p = i / 400, a = A * wv(st.wave, p), b = A * wv(st.wave, p + 1 / 400);
+        if (a <= lvl && b > lvl) return p;
+      }
+      return null;
+    }
+
+    function sample() {
+      var span = TDIV[st.ti] * GX, N = 700, dt = span / N, A = st.ampl / 2, f = st.freq;
+      var tp = trigPhase(), triggered = tp != null;
+      var start = triggered ? tp / f : st.drift;                       // seconds
+      // CH1 and CH2 (RC filter run with a pre-roll so it reaches steady state)
+      var pre = Math.max(6 * RC, 3 / f), steps = Math.ceil(pre / dt), y = 0, a1 = [], a2 = [];
+      for (var k = -steps; k <= N; k++) {
+        var t = start + k * dt, v = A * wv(st.wave, f * t);
+        y += (v - y) * (dt / (RC + dt));
+        if (k >= 0) { a1.push(v + (Math.random() - 0.5) * 0.012 * st.ampl); a2.push(y); }
+      }
+      return { a1: a1, a2: a2, triggered: triggered, N: N };
     }
 
     function grid() {
-      ctx.fillStyle = '#0d0f0e'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = 'rgba(255,255,255,0.07)'; ctx.lineWidth = 1;
-      for (var i = 1; i < 10; i++) { var x = Math.round(W * i / 10) + 0.5; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-      for (var j = 1; j < 8; j++) { var y = Math.round(H * j / 8) + 0.5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.beginPath(); ctx.moveTo(W / 2 + .5, 0); ctx.lineTo(W / 2 + .5, H); ctx.moveTo(0, H / 2 + .5); ctx.lineTo(W, H / 2 + .5); ctx.stroke();
-      // tick marks on center axes
-      for (var k = 0; k <= 50; k++) { var tx = W * k / 50; ctx.beginPath(); ctx.moveTo(tx, H / 2 - 3); ctx.lineTo(tx, H / 2 + 3); ctx.stroke(); }
-    }
-
-    function trace(pts, color, glow) {
-      ctx.save();
-      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round';
-      ctx.shadowColor = color; ctx.shadowBlur = glow;
-      ctx.beginPath();
-      pts.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
-      ctx.stroke();
+      ctx.fillStyle = '#05080a'; ctx.fillRect(0, 0, W, H);
+      ctx.save(); ctx.translate(0, 18); var h = H - 36;
+      ctx.fillStyle = 'rgba(160,180,200,0.22)';
+      for (var i = 0; i <= GX; i++) for (var j = 0; j <= GY * 5; j++) ctx.fillRect(Math.round(W * i / GX), Math.round(h * j / (GY * 5)), 1, 1);
+      for (var j2 = 0; j2 <= GY; j2++) for (var i2 = 0; i2 <= GX * 5; i2++) ctx.fillRect(Math.round(W * i2 / (GX * 5)), Math.round(h * j2 / GY), 1, 1);
+      ctx.fillStyle = 'rgba(160,180,200,0.35)';
+      for (var k = 0; k <= GX * 5; k++) ctx.fillRect(Math.round(W * k / (GX * 5)), h / 2 - 3, 1, 6);
+      for (var k2 = 0; k2 <= GY * 5; k2++) ctx.fillRect(W / 2 - 3, Math.round(h * k2 / (GY * 5)), 6, 1);
+      ctx.strokeStyle = 'rgba(160,180,200,0.25)'; ctx.strokeRect(0.5, 0.5, W - 1, h - 1);
       ctx.restore();
+      return H - 36;
     }
 
-    function frame() {
-      grid();
-      var accent = css('--accent') || '#ff7a45';
-      var A = st.amp * H * 0.42, N = 400, pts = [], pts2 = [];
-      if (!st.xy) {
-        for (var i = 0; i <= N; i++) {
-          var x = i / N;
-          var v = wave(st.wave, x * st.freq + st.t) + (Math.random() - 0.5) * st.noise * 2;
-          pts.push([x * W, H / 2 - v * A]);
-          pts2.push([x * W, H / 2 - Math.sin(2 * Math.PI * (x * st.freq + st.t) + Math.PI / 2) * A * 0.35 + H * 0.28]);
-        }
-        trace(pts2, 'rgba(120, 200, 255, 0.55)', 6);
-        trace(pts, accent, 12);
-      } else {
-        var ratio = Math.max(1, Math.round(st.freq / 1.5));
-        for (var k = 0; k <= 1200; k++) {
-          var tt = k / 1200;
-          var xv = Math.sin(2 * Math.PI * tt + st.t * 2), yv = wave(st.wave, tt * ratio + 0.25);
-          pts.push([W / 2 + xv * A * 1.2 + (Math.random() - .5) * st.noise * 20, H / 2 - yv * A]);
-        }
-        trace(pts, accent, 12);
+    function trace(arr, col, h, vdiv, N) {
+      ctx.save(); ctx.translate(0, 18);
+      ctx.strokeStyle = col; ctx.lineWidth = 1.6; ctx.shadowColor = col; ctx.shadowBlur = 8; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      for (var i = 0; i <= N; i++) {
+        var x = i / N * W, y = h / 2 - arr[i] / vdiv * (h / GY);
+        y = Math.max(-2, Math.min(h + 2, y));
+        i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
       }
-      ctx.font = '11px JetBrains Mono, monospace';
-      ctx.fillStyle = accent; ctx.fillText('CH1', 8, 16);
-      if (!st.xy) { ctx.fillStyle = 'rgba(120,200,255,0.8)'; ctx.fillText('CH2', 40, 16); }
-      ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fillText(st.xy ? 'X-Y' : 'TRIG ↑ AUTO', W - 90, 16);
-      readout();
-      if (st.run && !reduce) st.t -= 0.004 * st.freq;
+      ctx.stroke(); ctx.restore();
     }
 
-    var ro = document.getElementById('scope-readout');
-    function readout() {
-      var hz = Math.round(st.freq * 100);
-      ro.textContent = st.xy ? 'lissajous ' + Math.max(1, Math.round(st.freq / 1.5)) + ':1' : 'f = ' + hz + ' Hz · ' + (st.amp * 4).toFixed(1) + ' Vpp';
+    var blink = 0;
+    function draw() {
+      var h = grid(), vdiv = VDIV[st.vi];
+      var d = st.run || !st.frozen ? sample() : st.frozen;
+      if (st.run) st.frozen = d;
+      if (!d.triggered && st.run) st.drift += TDIV[st.ti] * 0.37;
+
+      if (st.xy) {
+        ctx.save(); ctx.translate(0, 18);
+        ctx.strokeStyle = '#7dff9b'; ctx.shadowColor = '#7dff9b'; ctx.shadowBlur = 8; ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (var i = 0; i <= d.N; i++) {
+          var x = W / 2 + d.a1[i] / vdiv * (h / GY), y = h / 2 - d.a2[i] / vdiv * (h / GY);
+          i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke(); ctx.restore();
+      } else {
+        if (st.ch2) trace(d.a2, '#4ad8ff', h, vdiv, d.N);
+        if (st.ch1) trace(d.a1, '#ffd84a', h, vdiv, d.N);
+        var ty = 18 + h / 2 - st.trig / vdiv * (h / GY);
+        if (ty > 18 && ty < 18 + h) { ctx.fillStyle = '#ff9f43'; ctx.beginPath(); ctx.moveTo(W - 1, ty); ctx.lineTo(W - 8, ty - 4); ctx.lineTo(W - 8, ty + 4); ctx.fill(); }
+      }
+
+      ctx.font = '600 10px JetBrains Mono, monospace'; ctx.textBaseline = 'middle';
+      var x0, yy;
+      function tag(text, col, bg) {
+        if (!text) return;
+        var w = ctx.measureText(text).width + 8;
+        if (bg) { ctx.fillStyle = bg; ctx.fillRect(x0, yy - 7, w, 14); }
+        ctx.fillStyle = col; ctx.fillText(text, x0 + 4, yy); x0 += w + 6;
+      }
+      x0 = 2; yy = 9;
+      tag(st.run ? 'RUN' : 'STOP', '#05080a', st.run ? '#3ddc84' : '#e5484d');
+      blink = (blink + 1) % 50;
+      tag(d.triggered ? "TRIG'D" : (blink < 25 ? 'NO TRIG' : ''), d.triggered ? '#3ddc84' : '#ff9f43');
+      tag(st.xy ? 'X-Y' : 'H ' + fmtT(TDIV[st.ti]) + '/div', '#cfd6dd');
+      ctx.fillStyle = '#ff9f43'; ctx.textAlign = 'right'; ctx.fillText('T↑ ' + fmtV(st.trig), W - 4, yy); ctx.textAlign = 'left';
+
+      var vpp2 = Math.max.apply(null, d.a2) - Math.min.apply(null, d.a2);
+      x0 = 2; yy = H - 9;
+      tag('CH1 ' + fmtV(vdiv) + '/div', '#ffd84a');
+      tag('Vpp ' + fmtV(st.ampl), '#ffd84a');
+      tag('f ' + fmtF(st.freq), '#ffd84a');
+      if (W > 380) tag('CH2 Vpp ' + fmtV(vpp2), '#4ad8ff');
+      requestAnimationFrame(draw);
     }
+    draw();
 
-    function loop() { frame(); requestAnimationFrame(loop); }
-    loop();
-
-    // controls
-    document.querySelectorAll('#wave-seg button').forEach(function (b) {
-      b.addEventListener('click', function () {
-        document.querySelectorAll('#wave-seg button').forEach(function (x) { x.classList.toggle('on', x === b); });
-        st.wave = b.dataset.w; if (osc) osc.type = st.wave;
+    /* ---- knobs ---- */
+    var KN = {
+      freq: { get: function () { return Math.log(st.freq / 20) / Math.log(250); }, set: function (u) { st.freq = 20 * Math.pow(250, u); toneUpdate(); }, step: 0.02 },
+      ampl: { get: function () { return (st.ampl - 0.2) / 7.8; }, set: function (u) { st.ampl = 0.2 + u * 7.8; toneUpdate(); }, step: 0.025 },
+      vdiv: { get: function () { return st.vi / (VDIV.length - 1); }, set: function (u) { st.vi = Math.round(u * (VDIV.length - 1)); }, step: 1 / (VDIV.length - 1), discrete: VDIV.length },
+      tdiv: { get: function () { return st.ti / (TDIV.length - 1); }, set: function (u) { st.ti = Math.round(u * (TDIV.length - 1)); }, step: 1 / (TDIV.length - 1), discrete: TDIV.length },
+      trig: { get: function () { return (st.trig + 4) / 8; }, set: function (u) { st.trig = Math.round((u * 8 - 4) * 20) / 20; }, step: 0.0125 }
+    };
+    var knobs = document.querySelectorAll('.knob2');
+    function paintKnobs() {
+      knobs.forEach(function (k) { var u = KN[k.dataset.k].get(); k.querySelector('i').style.transform = 'rotate(' + (-135 + u * 270) + 'deg)'; });
+    }
+    function nudge(k, dir) {
+      var d = KN[k], u = Math.max(0, Math.min(1, d.get() + dir * d.step));
+      d.set(u); paintKnobs();
+    }
+    knobs.forEach(function (k) {
+      var key = k.dataset.k, drag = null;
+      k.addEventListener('pointerdown', function (e) { drag = { y: e.clientY, u: KN[key].get(), acc: 0 }; k.setPointerCapture(e.pointerId); e.preventDefault(); });
+      k.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var dy = drag.y - e.clientY, d = KN[key];
+        if (d.discrete) { var steps = Math.trunc(dy / 18); if (steps !== drag.acc) { nudge(key, steps - drag.acc); drag.acc = steps; } }
+        else { d.set(Math.max(0, Math.min(1, drag.u + dy / 160))); paintKnobs(); }
+      });
+      k.addEventListener('pointerup', function () { drag = null; });
+      k.addEventListener('wheel', function (e) { e.preventDefault(); nudge(key, e.deltaY < 0 ? 1 : -1); }, { passive: false });
+      k.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') { nudge(key, 1); e.preventDefault(); }
+        if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') { nudge(key, -1); e.preventDefault(); }
       });
     });
-    document.getElementById('sc-freq').addEventListener('input', function () { st.freq = +this.value; if (osc) osc.frequency.setTargetAtTime(st.freq * 100, actx.currentTime, 0.02); });
-    document.getElementById('sc-amp').addEventListener('input', function () { st.amp = +this.value; if (gain) gain.gain.setTargetAtTime(st.amp * 0.06, actx.currentTime, 0.02); });
-    document.getElementById('sc-noise').addEventListener('input', function () { st.noise = +this.value; });
-    var xyBtn = document.getElementById('sc-xy');
-    xyBtn.addEventListener('click', function () { st.xy = !st.xy; xyBtn.classList.toggle('on', st.xy); });
-    var runBtn = document.getElementById('sc-run');
-    runBtn.addEventListener('click', function () { st.run = !st.run; runBtn.classList.toggle('on', st.run); runBtn.textContent = st.run ? 'run' : 'stop'; });
+    paintKnobs();
 
-    // sound: the trace frequency × 100 as an actual tone
+    /* ---- buttons ---- */
+    function btn(id, fn) { document.getElementById(id).addEventListener('click', fn); }
+    btn('sib-wave', function () { st.wave = (st.wave + 1) % WAVES.length; this.textContent = WAVES[st.wave].replace('sawtooth', 'saw').replace('triangle', 'tri'); if (osc) osc.type = WAVES[st.wave]; });
+    btn('sib-ch1', function () { st.ch1 = !st.ch1; this.classList.toggle('on', st.ch1); });
+    btn('sib-ch2', function () { st.ch2 = !st.ch2; this.classList.toggle('on', st.ch2); });
+    btn('sib-run', function () { st.run = !st.run; this.classList.toggle('on', st.run); this.textContent = st.run ? 'RUN' : 'STOP'; });
+    btn('sib-xy', function () { st.xy = !st.xy; this.classList.toggle('on', st.xy); });
+    btn('sib-auto', function () {
+      // ~2.5 periods across the screen, signal ~6 divisions tall, trigger at 0 V
+      var want = 2.5 / st.freq / GX, best = 0;
+      TDIV.forEach(function (t, i) { if (Math.abs(Math.log(t / want)) < Math.abs(Math.log(TDIV[best] / want))) best = i; });
+      st.ti = best;
+      var vb = VDIV.length - 1;
+      for (var i = 0; i < VDIV.length; i++) if (st.ampl / VDIV[i] <= 7) { vb = i; break; }
+      st.vi = vb; st.trig = 0; st.run = true;
+      var r = document.getElementById('sib-run'); r.classList.add('on'); r.textContent = 'RUN';
+      paintKnobs();
+    });
+
+    /* ---- tone ---- */
     var actx = null, osc = null, gain = null;
-    var sndBtn = document.getElementById('sc-sound');
-    sndBtn.addEventListener('click', function () {
-      if (osc) { osc.stop(); osc = null; sndBtn.textContent = '🔈 listen'; sndBtn.classList.remove('on'); return; }
+    function toneUpdate() { if (osc) { osc.frequency.setTargetAtTime(st.freq, actx.currentTime, 0.02); gain.gain.setTargetAtTime(Math.min(0.08, st.ampl * 0.012), actx.currentTime, 0.02); } }
+    btn('sib-sound', function () {
+      if (osc) { osc.stop(); osc = null; this.textContent = '🔈 tone'; this.classList.remove('on'); return; }
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       actx = actx || new AC();
       osc = actx.createOscillator(); gain = actx.createGain();
-      osc.type = st.wave; osc.frequency.value = st.freq * 100;
-      gain.gain.value = st.amp * 0.06;
+      osc.type = WAVES[st.wave]; osc.frequency.value = st.freq; gain.gain.value = Math.min(0.08, st.ampl * 0.012);
       osc.connect(gain).connect(actx.destination); osc.start();
-      sndBtn.textContent = '🔊 mute'; sndBtn.classList.add('on');
+      this.textContent = '🔊 mute'; this.classList.add('on');
     });
   })();
 
@@ -384,7 +468,7 @@
   if (clock) (function () {
     var TZ = 'America/Indiana/Indianapolis';
     var ctx = clock.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), S = 150;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), S = 110;
     clock.width = S * dpr; clock.height = S * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var digital = document.getElementById('clock-digital');
     var status = document.getElementById('clock-status');

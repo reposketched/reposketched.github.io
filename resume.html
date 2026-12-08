@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resume · Sooryashankar Joy</title>
+<meta name="description" content="Resume of Sooryashankar Joy, Computer Science at Purdue.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)})();</script>
+<style>
+  :root { --bg:#f5f3ee; --bg-2:#ece9e1; --ink:#17171a; --ink-2:#55555c; --ink-3:#8a8a91; --line:#dcd8ce; --accent:#d2541f; --accent-ink:#fff; --card:#fbfaf7;
+    --mono:'JetBrains Mono',ui-monospace,Menlo,monospace; --sans:'Inter',system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  [data-theme="dark"] { --bg:#111113; --bg-2:#18181b; --ink:#ececee; --ink-2:#a5a5ad; --ink-3:#6e6e76; --line:#2a2a2f; --accent:#ff7a45; --accent-ink:#111; --card:#161619; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--accent); }
+  .bar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 20px; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); font: 13px var(--mono); }
+  .bar a { text-decoration: none; }
+  .bar .tools { display: flex; gap: 8px; }
+  .btn { font: 12px var(--mono); text-decoration: none; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .btn:hover { border-color: var(--accent); }
+
+  .page { max-width: 860px; margin: 32px auto 80px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 48px 56px; }
+  header.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; border-bottom: 2px solid var(--ink); padding-bottom: 16px; }
+  h1 { font-size: 40px; letter-spacing: -0.03em; line-height: 1; margin: 0 0 8px; font-weight: 800; }
+  .tagline { color: var(--ink-2); margin: 0; }
+  .contact { font: 12px/1.8 var(--mono); text-align: right; }
+  .contact a { text-decoration: none; display: block; }
+  .contact a:hover { color: var(--accent); }
+
+  section { display: grid; grid-template-columns: 150px 1fr; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+  section:last-of-type { border-bottom: 0; }
+  section > h2 { font: 600 12px var(--mono); color: var(--accent); text-transform: lowercase; margin: 3px 0 0; letter-spacing: .02em; }
+  .entry + .entry { margin-top: 16px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+  .row h3 { font-size: 16px; margin: 0; font-weight: 600; }
+  .row .when { font: 12px var(--mono); color: var(--ink-3); white-space: nowrap; }
+  .sub { color: var(--ink-2); font-size: 14px; }
+  .sub .where { color: var(--ink-3); }
+  ul { margin: 6px 0 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+  li::marker { color: var(--accent); }
+  .tech { font: italic 12px var(--mono); color: var(--ink-3); }
+  .badge { font: 600 10px var(--mono); background: var(--accent); color: var(--accent-ink); border-radius: 4px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+  .skills { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; font-size: 14px; }
+  .skills dt { font-weight: 600; }
+  .skills dd { margin: 0; color: var(--ink-2); }
+
+  @media (max-width: 720px) {
+    .page { margin: 0; border-radius: 0; border: 0; padding: 28px 20px; }
+    section { grid-template-columns: 1fr; gap: 8px; }
+    .contact { text-align: left; }
+    .skills { grid-template-columns: 1fr; gap: 0 0; } .skills dd { margin-bottom: 8px; }
+  }
+
+  @media print {
+    @page { size: letter; margin: 0.5in; }
+    :root, [data-theme="dark"] { --bg:#fff; --card:#fff; --ink:#000; --ink-2:#333; --ink-3:#555; --line:#bbb; --accent:#b4441a; --accent-ink:#fff; }
+    body { font-size: 10.5pt; line-height: 1.4; }
+    .bar { display: none; }
+    .page { margin: 0; padding: 0; border: 0; max-width: none; }
+    h1 { font-size: 24pt; }
+    section { grid-template-columns: 1fr; gap: 4px; padding: 10px 0; }
+    .entry { break-inside: avoid; }
+    .entry + .entry { margin-top: 8px; }
+    .row h3 { font-size: 11pt; }
+    a { text-decoration: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="./">← sooryashankar.joy</a>
+  <div class="tools">
+        <a class="btn primary" href="resume.pdf" download>download pdf</a>
+  </div>
+</div>
+
+<main class="page">
+  <header class="head">
+    <div>
+      <h1>Sooryashankar Joy</h1>
+      <p class="tagline">Computer Science @ Purdue · systems, embedded, data &amp; ML</p>
+    </div>
+    <div class="contact">
+      <a href="mailto:sooryashankarj@gmail.com">sooryashankarj@gmail.com</a>
+      <a href="https://reposketched.github.io">reposketched.github.io</a>
+      <a href="https://linkedin.com/in/sooryashankar-joy" target="_blank" rel="noopener">linkedin.com/in/sooryashankar-joy</a>
+      <a href="https://github.com/reposketched" target="_blank" rel="noopener">github.com/reposketched</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>education</h2>
+    <div>
+      <div class="entry">
+        <div class="row"><h3>Purdue University, College of Science</h3><span class="when">expected may 2028</span></div>
+        <div class="sub">B.S. Computer Science · Dean's List &amp; Semester Honors <span class="where">· Indianapolis, IN</span></div>
+        <ul><li>Coursework: Data Structures and Algorithms, Computer Architecture, Programming in C, Object-Oriented Programming (Java), Databases, Discrete Mathematics, Real Analysis, Linear Algebra</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>experience</h2>
+    <div>
+      <div class="entry">
+        <div class="row"><h3>Software Engineer Intern</h3><span class="when">jul – aug 2026</span></div>
+        <div class="sub">GP Sistemi <span class="where">· Ljubljana, Slovenia</span></div>
+        <ul>
+          <li>Designed and developed PyServer, a Flask-based execution server that runs Python scripts stored in an Oracle database, called from the company's PowerBuilder enterprise client.</li>
+          <li>Supported synchronous and asynchronous job execution so long-running scripts no longer block the client.</li>
+          <li>Hardened the service by moving secrets to environment variables and adding endpoint authentication; fixed logging and routing bugs.</li>
+          <li>Built a local Docker + Oracle development environment, removing the dependency on the corporate network.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="row"><h3>Undergraduate Data Science Researcher</h3><span class="when">aug 2025 – present</span></div>
+        <div class="sub">The Data Mine, Purdue University <span class="where">· Indianapolis, IN</span></div>
+        <ul>
+          <li>Built a 15GB unified environmental dataset (80K+ records, 2000–2020) by integrating ~15 sources (USGS, NLCD, PRISM, SSURGO) via modular Python/API pipelines.</li>
+          <li>Developed Explainable Boosting Machine (EBM) and ARIMAX time-series models with 10+ engineered features to predict nitrogen and phosphorus runoff, achieving R² ≈ 0.63.</li>
+          <li>Presented findings to stakeholders through sprint reports and visualizations in an agile research team.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="row"><h3>Undergraduate Teaching Assistant (ECE 20007)</h3><span class="when">feb 2026 – present</span></div>
+        <div class="sub">Purdue University <span class="where">· Indianapolis, IN</span></div>
+        <ul>
+          <li>Co-lead 2 weekly lab sections (~50 students) on circuit analysis, instrumentation (oscilloscopes, function generators, multimeters) and op-amps.</li>
+          <li>Debug analog and digital circuits with students; grade ~30 lab reports per week and hold office hours.</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="row"><h3>Chief Technology Officer &amp; Co-founder</h3><span class="when">may 2024 – present</span></div>
+        <div class="sub">JobSync <span class="where">· Indianapolis, IN</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>projects</h2>
+    <div>
+      <div class="entry">
+        <div class="row"><h3>Com-Plan-ion<span class="badge">award</span></h3><span class="when">apr 2026 – present</span></div>
+        <div class="tech">Python · Flask · MongoDB · Solana</div>
+        <ul><li>AI-powered event planning app; won <b>Best Use of MongoDB at IndyHacks 2026</b> and received a <b>Solana Microgrant</b> for further development.</li></ul>
+      </div>
+      <div class="entry">
+        <div class="row"><h3>Ryska: chess engine</h3></div>
+        <div class="tech">C</div>
+        <ul><li>UCI-compliant engine using bitboards, minimax with alpha-beta pruning, move ordering and transposition tables.</li></ul>
+      </div>
+      <div class="entry">
+        <div class="row"><h3>FOS: lightweight operating system</h3><span class="when">in progress</span></div>
+        <div class="tech">C · Assembly</div>
+        <ul><li>Toy OS for embedded use; currently boots to a command-line interface with a basic filesystem and text editor.</li></ul>
+      </div>
+      <div class="entry">
+        <div class="row"><h3>WISH: smart dustbin</h3></div>
+        <div class="tech">Python · Computer Vision</div>
+        <ul><li>Smart dustbin that identifies discarded food with a custom-trained vision model to track nutrition habits.</li></ul>
+      </div>
+      <div class="entry">
+        <div class="row"><h3>pyansicolor</h3></div>
+        <div class="tech">Python · PyPI</div>
+        <ul><li>Published PyPI package for 24-bit true-color ANSI terminal formatting with a simple API.</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>skills</h2>
+    <dl class="skills">
+      <dt>Languages</dt><dd>C, Python, Java, SQL, JavaScript, x86/ARM Assembly</dd>
+      <dt>Systems &amp; Performance</dt><dd>Memory management, cache optimization, profiling (perf, Valgrind), operating systems</dd>
+      <dt>Data &amp; ML</dt><dd>NumPy/Pandas, EBMs, time-series (ARIMAX), computer vision, data pipelines, feature engineering</dd>
+      <dt>Backend &amp; Tools</dt><dd>Flask, MongoDB, Oracle, Docker, Git, Linux, Makefiles, Jupyter</dd>
+      <dt>Hardware</dt><dd>Circuit analysis, oscilloscopes, signal measurement, microcontrollers, KiCad, LTSpice</dd>
+    </dl>
+  </section>
+</main>
+</body>
+</html>
